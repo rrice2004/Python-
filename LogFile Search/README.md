@@ -42,7 +42,7 @@ Default behavior:
   * Fuzzy keyword matching is opt-in
 
 Example:
-  LogSearch.py -D C:\Logs -I 192.168.1.25,10.0.0.0/24 -K Cisco,Zscaler
+  LogSearch.py -D C:\Logs -I 192.168.1.25,10.0.0.0/24 -K Cisco,Netgear
 
 options:
   -h, --help            show this help message and exit
