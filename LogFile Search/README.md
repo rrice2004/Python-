@@ -1,24 +1,28 @@
 # Python Logfile Search
 
-A command‑line log and artifact search utility designed to support SOC operations, digital forensics, and incident response (DFIR) workflows. The script enables analysts to quickly locate indicators of interest—such as keywords, IP addresses (including CIDR ranges), and MAC addresses—across large collections of logs and host‑based artifacts.
-Built for investigative use, the tool helps reduce manual review time during triage, threat hunting, and post‑incident analysis, allowing responders to identify relevant evidence faster and focus effort where it matters most.
+LogSearch is a Python-based command-line log and artifact search utility designed to support Security Operations Center (SOC) operations, digital forensics, incident response (DFIR), and threat hunting. The utility enables analysts to efficiently identify Indicators of Compromise (IOCs), including keywords, IP addresses, CIDR ranges, and MAC addresses, across large collections of security logs and host-based artifacts. With enhanced search capabilities, multithreaded processing, nested ZIP archive inspection, optional fuzzy matching, and structured JSONL reporting, LogSearch streamlines evidence collection and analysis. Built with configurable resource limits and defensive file processing, the tool helps reduce manual review time, accelerate incident triage, and identify relevant evidence during security investigations.
 
 Supported File Formats
 The script currently supports searching across the following evidence and log formats commonly encountered during investigations:
 
-.ini
-.log
-.txt
-.csv
-.xlsx
-.docx
+* .ini - Configuration files
+* .log - Application, system, and security logs
+* .txt - Plain text files
+* .csv - Comma-separated data files
+* .json - JSON-formatted data and logs
+* .xml - XML-formatted data and logs
+* .xlsx - Microsoft Excel spreadsheets
+* .docx - Microsoft Word documents
+* .zip - ZIP archives, including nested ZIP archives containing supported text-based files
+
+
 <br />
 <br />
 
 ## Installation
 
 ```
-Built and tested with Python 3.10.11
+Built and tested with Python 3.12.7
 
 See requirements.txt for required modules and pinned versions.
 
