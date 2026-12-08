@@ -28,26 +28,48 @@ See requirements.txt for required modules and pinned versions.
 
 
 ```sh
-python LogFileSearch.py -h
-usage: LogFileSearch.py [-h] -D DIRECTORY [-K KEYWORDS] [-I IP_ADDRESSES]
-                        [-M MAC_ADDRESSES] [-P] [--case CASE_ID] [--quiet]
+usage: testing.py [-h] -D DIRECTORY [-K KEYWORDS] [-I IPS] [-M MACS] [-P] [--fuzzy] [--fuzzy-threshold FUZZY_THRESHOLD] [--files | --matches] [--include PATTERN]
+                  [--exclude PATTERN] [--workers WORKERS] [--max-file-mib MAX_FILE_MIB] [--max-expanded-mib MAX_EXPANDED_MIB] [--zip-depth ZIP_DEPTH] [--case CASE_ID]
+                  [--jsonl] [--quiet] [--verbose] [--show-skipped]
 
-Multi‑File Search Utility (SOC / DFIR)
+Fast, defensive multi-file IOC search utility.
+
+Default behavior:
+  * Exact keyword, IP, CIDR, and MAC matching
+  * XML/JSON/INI/CSV/log files are searched as raw text
+  * ZIP archives are searched without extraction
+  * Nested ZIP depth defaults to 2
+  * Fuzzy keyword matching is opt-in
+
+Example:
+  LogSearch.py -D C:\Logs -I 192.168.1.25,10.0.0.0/24 -K Cisco,Zscaler
 
 options:
   -h, --help            show this help message and exit
-  -D DIRECTORY          Directory to search. Quote only if the path contains spaces.
-  -K KEYWORDS           Comma‑separated keywords or phrases.
-  -I IP_ADDRESSES       Comma‑separated IP addresses or CIDR ranges.
-  -M MAC_ADDRESSES      Comma‑separated MAC addresses.
-  -P, --prefix          Enable prefix matching for IP and MAC searches.
-  --case CASE_ID        Optional case or incident identifier.
-  --quiet               Minimal output for scripting or automation.
-
-INPUT NOTES:
-  • Values are comma‑separated
-  • Do NOT quote individual values
-  • Quote the entire argument only when spaces are present (Windows & Linux)
+  -D DIRECTORY, --directory DIRECTORY
+  -K KEYWORDS, --keywords KEYWORDS
+                        Comma-separated literal keywords
+  -I IPS, --ip IPS      Comma-separated IPs or CIDRs
+  -M MACS, --mac MACS   Comma-separated MAC addresses
+  -P, --prefix          Enable validated IP/MAC prefixes
+  --fuzzy               Enable approximate keyword matching
+  --fuzzy-threshold FUZZY_THRESHOLD
+  --files               One result per file/member and term (default)
+  --matches             Show all locations and previews
+  --include PATTERN     Only search matching top-level paths; repeatable, e.g. --include "*.zip"
+  --exclude PATTERN     Skip matching top-level paths; repeatable, e.g. --exclude "*debug*"
+  --workers WORKERS     Concurrent files (default: 1)
+  --max-file-mib MAX_FILE_MIB
+                        Maximum top-level file/archive member size (default: 100)
+  --max-expanded-mib MAX_EXPANDED_MIB
+                        Maximum expanded content per archive (default: 500)
+  --zip-depth ZIP_DEPTH
+                        Maximum nested ZIP depth (default: 2)
+  --case CASE_ID        Case ID included in JSONL
+  --jsonl               Output JSON Lines for automation instead of normal text
+  --quiet
+  --verbose             Show file/member failures
+  --show-skipped        Show unsupported top-level extension counts
 
 ```
 
@@ -149,56 +171,132 @@ python LogFileSearch.py \
 <br />
 
 ## Release History
-* 0.1.0
-    * Complete rewrite, added the following fixes and upgrades:
-       * Quote safe argument sanitization for keywords, IPs, and MACs
-       * Explicit Windows vs Linux quoting guidance in --help output
-       * Support for CIDR notation in IP searches (e.g. 10.0.0.0/8, 192.168.1.0/24)
-       * Optional prefix matching for IP addresses (-P / --prefix)
-       * Optional prefix matching for MAC addresses (-P / --prefix)
-       * Separate prefix matching functions for IPs and MACs
-       * Explicit opt-in prefix mode (default behavior unchanged)
-       * Improved IP regex extraction from mixed content
-       * Validation and warning for invalid IP or CIDR input
-       * Colored terminal output (auto disabled with --quiet)
-       * --quiet flag for minimal / script friendly output
-       * --case flag for incident or case identifier tagging
-       * Improved argparse help formatting (RawTextHelpFormatter)
-       * Consistent processing across subdirectories
-       * Dedicated processing handlers for TXT, CSV, XLSX, DOCX, INI, JSON, XML
-       * Unified result structure by file type (text / json / xml)
-      *  Fuzzy keyword matching with adjustable threshold
-       * Explicit separation of strict matching vs prefix matching logic
+
+### v1.0.0 -
+
+Major overhaul of LogSearch with improved search accuracy, performance, security, and reporting capabilities.
+
+### Added
+- **Archive Searching**
+  - ZIP and nested ZIP support.
+  - Search archives without extracting files.
+  - Configurable archive depth and size limits.
+- **Performance**
+  - Multithreaded file processing.
+  - Configurable worker count.
+- **Search Enhancements**
+  - File inclusion and exclusion filters.
+  - Detailed match locations and previews.
+  - DOCX table searching.
+- **Reporting**
+  - JSONL output for automation.
+  - Investigation case tracking.
+  - Processing statistics and error reporting.
+
+### Changed
+- Replaced FuzzyWuzzy with RapidFuzz.
+- Made fuzzy matching optional instead of automatic.
+- Improved IP, CIDR, and MAC address validation.
+- Changed JSON, XML, and INI searching to raw text.
+- Redesigned search engine for improved maintainability.
+
+### Security Improvements
+- Added ZIP bomb protection and compression limits.
+- Added file size and resource consumption limits.
+- Added symbolic-link and archive path protections.
+- Improved error handling and failure reporting.
+- Reduced false positives in MAC address matching.
+
+### Compatibility Notes
+- Fuzzy matching now requires `--fuzzy`.
+- Default fuzzy threshold increased from 75 to 90.
+- Some search results may differ from v0.1.0.
 
 
 
 
 
 
+## v0.1.0
 
-* 0.0.6
-    * Fixed issues with OS Walk and openpyxl.
-* 0.0.5
-    * Added .xml and .json file search function.
-* 0.0.4
-    * Added .ini file search function.
-    * Rewrote the argparse so that it functions correctly with switches.
-    * Fixed the IP and MAC search function to take use input correctly.
-* 0.0.3
-    * Added fuzzywuzzy function to help with potential partial matches.
-    * Fixed output to where in some instances it was outputting the same file for each instance of a keyword to just listing the single file, regardless of how many times the keyword was found.
-* 0.0.2
-    * Added ArgeParse function
-    * Validated if keyword is not found, it's listed in the output.
-* 0.0.1
-    * Initial Release.
+### Changed
+- Complete rewrite, added the following fixes and upgrades:
+  - Quote safe argument sanitization for keywords, IPs, and MACs
+  - Explicit Windows vs Linux quoting guidance in --help output
+  - Support for CIDR notation in IP searches (e.g. 10.0.0.0/8, 192.168.1.0/24)
+  - Optional prefix matching for IP addresses (-P / --prefix)
+  - Optional prefix matching for MAC addresses (-P / --prefix)
+  - Separate prefix matching functions for IPs and MACs
+  - Explicit opt-in prefix mode (default behavior unchanged)
+  - Improved IP regex extraction from mixed content
+  - Validation and warning for invalid IP or CIDR input
+  - Colored terminal output (auto disabled with --quiet)
+  - --quiet flag for minimal / script friendly output
+  - --case flag for incident or case identifier tagging
+  - Improved argparse help formatting (RawTextHelpFormatter)
+  - Consistent processing across subdirectories
+  - Dedicated processing handlers for TXT, CSV, XLSX, DOCX, INI, JSON, XML
+  - Unified result structure by file type (text / json / xml)
+  - Fuzzy keyword matching with adjustable threshold
+  - Explicit separation of strict matching vs prefix matching logic
 
-<br />
+---
 
-## Upcoming Changes
-* Create a stand alone executable so python doesn't have to be installed.
-* Add more file formats for searching.
-* Add zip/7zip search capabilities. 
+## v0.0.6
+
+### Fixed
+- Fixed issues with OS Walk and openpyxl.
+
+---
+
+## v0.0.5
+
+### Added
+- Added .xml and .json file search function.
+
+---
+
+## v0.0.4
+
+### Added
+- Added .ini file search function.
+
+### Changed
+- Rewrote the argparse so that it functions correctly with switches.
+
+### Fixed
+- Fixed the IP and MAC search function to take use input correctly.
+
+---
+
+## v0.0.3
+
+### Added
+- Added fuzzywuzzy function to help with potential partial matches.
+
+### Fixed
+- Fixed output to where in some instances it was outputting the same file for each instance of a keyword to just listing the single file, regardless of how many times the keyword was found.
+
+---
+
+## v0.0.2
+
+### Added
+- Added ArgeParse function
+
+### Fixed
+- Validated if keyword is not found, it's listed in the output.
+
+---
+
+## v0.0.1
+
+### Initial Release
+- Initial Release.
+
+
+
+
 
    
 <br />
